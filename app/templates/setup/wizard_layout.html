@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block title %}Setup · Card Ledger{% endblock %}
+{% block body %}
+<div class="row justify-content-center"><div class="col-lg-9">
+<div class="progress-steps" aria-label="Setup progress">
+{% for n, label in steps %}<div class="s {{ 'done' if n < step else 'now' if n == step }}">{{ n }}. {{ label }}</div>{% endfor %}</div>
+<div class="panel">{% block section %}{% endblock %}</div>
+{% if step and step > 1 and step < 7 %}
+<div class="d-flex justify-content-between mt-3">
+<a class="btn btn-outline-secondary" href="{{ url_for('auth.setup_step', step=step-1) }}">Back</a>
+<a class="btn btn-primary" href="{{ url_for('auth.setup_step', step=step+1) }}">Continue</a></div>{% endif %}
+</div></div>{% endblock %}

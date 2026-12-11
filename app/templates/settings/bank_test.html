@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block body %}<div class="row justify-content-center"><div class="col-lg-8"><div class="panel">
+<h1 class="h5">Test {{ b.name }}</h1>
+<p class="text-muted">Upload a sample statement PDF. The app unlocks it with this profile's password rule and shows what it can read. Nothing is saved.</p>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}<input class="form-control mb-3" type="file" name="pdf" accept="application/pdf" required aria-label="Sample PDF">
+<button class="btn btn-primary" data-busy><span class="spinner-border spinner-border-sm spinner-inline"></span> Run test</button> <a class="btn btn-link" href="{{ url_for('settings.section', name='banks') }}">Back</a></form>
+{% if result %}<hr>{% if result.error %}<div class="alert alert-danger">{{ result.error }}</div>{% else %}
+<p>{{ 'Unlocked with the password rule. ' if result.unlocked }}Parser: <strong>{{ result.parser }}</strong> · confidence {{ (result.confidence*100)|round|int }}% · {{ result.txn_count }} transactions</p>
+{% if result.problems %}<div class="alert alert-warning">{{ result.problems|join('; ') }}</div>{% endif %}
+<table class="table table-sm amount"><tbody>{% for k, v in result.fields.items() %}<tr><td>{{ k.replace('_',' ') }}</td><td>{{ v if v is not none else '—' }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% endif %}
+</div></div></div>{% endblock %}

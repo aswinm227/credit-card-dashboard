@@ -1,0 +1,11 @@
+{% extends 'setup/wizard_layout.html' %}{% from '_macros.html' import csrf %}
+{% block section %}
+<h1 class="h4">Review and finish</h1>
+<ul class="list-unstyled my-3">
+{% for key, (ok, label) in checks.items() %}<li class="py-1"><span class="{{ 'check-ok' if ok else 'check-bad' }}" aria-hidden="true">{{ '✔' if ok else '✖' }}</span> {{ label }}
+{% if not ok %}<span class="text-muted small">— {{ {'gmail':'connect in step 2','token':'reconnect in step 2','banks':'add a bank in step 3','scheduler':'enable sync in step 5','admin':'create it in step 6'}.get(key,'needs attention') }}</span>{% endif %}</li>{% endfor %}
+</ul>
+<p class="text-muted small">Gmail and bank items can be completed later from Settings. Only the administrator account is required to finish.</p>
+<form method="post" action="{{ url_for('auth.setup_finish') }}">{{ csrf() }}<button class="btn btn-primary">Complete setup and open dashboard</button></form>
+<a class="btn btn-link" href="{{ url_for('auth.setup_step', step=6) }}">Back</a>
+{% endblock %}

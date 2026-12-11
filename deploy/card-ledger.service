@@ -1,0 +1,17 @@
+[Unit]
+Description=Card Ledger - self-hosted credit card statement dashboard
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@APP_DIR@
+ExecStart=@APP_DIR@/.venv/bin/python run.py
+Environment=CCD_HOST=127.0.0.1
+Environment=CCD_PORT=8080
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

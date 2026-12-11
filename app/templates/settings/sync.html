@@ -1,0 +1,15 @@
+{% extends layout %}{% from '_macros.html' import csrf, nxt %}
+{% block section %}<h1 class="h5">Email synchronization</h1>
+<form method="post" action="{{ url_for('settings.save_sync') }}">{{ csrf() }}{{ nxt() }}
+<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="se" name="sync_enabled" {{ 'checked' if s.sync_enabled == '1' }}><label class="form-check-label" for="se">Check Gmail automatically</label></div>
+<div class="row g-3"><div class="col-md-4"><label class="form-label" for="iv">Interval (minutes)</label><input id="iv" class="form-control" type="number" min="5" max="1440" name="interval" value="{{ s.sync_interval_minutes }}"></div>
+<div class="col-md-4"><label class="form-label" for="isd">First scan looks back (days)</label><input id="isd" class="form-control" type="number" min="1" name="initial_scan_days" value="{{ s.initial_scan_days }}"></div>
+<div class="col-md-4"><label class="form-label" for="me">Max emails per sync</label><input id="me" class="form-control" type="number" min="1" max="500" name="max_emails" value="{{ s.max_emails }}"></div>
+<div class="col-12"><label class="form-label" for="q">Gmail search query</label><input id="q" class="form-control mono" name="gmail_query" value="{{ s.gmail_query }}">
+<div class="form-text">Same syntax as the Gmail search box. A date filter is added automatically. Current: <code>{{ query_preview }}</code></div></div>
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="po" name="pdf_only" {{ 'checked' if s.pdf_only == '1' }}><label class="form-check-label" for="po">Only process PDF attachments</label></div>
+<div class="form-text">Duplicate statements are always skipped: each Gmail attachment and each PDF is imported once.</div></div></div>
+<button class="btn btn-primary mt-3">Save</button></form><hr>
+<div class="d-flex flex-wrap gap-2"><form method="post" action="{{ url_for('settings.sync_test_search') }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-outline-secondary" data-busy><span class="spinner-border spinner-border-sm spinner-inline"></span> Test Gmail search</button></form>
+<form method="post" action="{{ url_for('main.sync_run') }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-outline-secondary">Sync now</button></form></div>
+{% if last %}<p class="small text-muted mt-3">Last run: {{ last.status }} — {{ last.message }}{% if next_sync %} · Next: {{ next_sync.strftime('%d %b %H:%M') }}{% endif %}</p>{% endif %}{% endblock %}

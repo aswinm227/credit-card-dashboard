@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block title %}Sign in · Card Ledger{% endblock %}
+{% block body %}<div class="row justify-content-center"><div class="col-md-5 col-lg-4"><div class="panel mt-5">
+<h1 class="h4 mb-3">Sign in to Card Ledger</h1>
+<form method="post">{{ csrf() }}
+<label class="form-label" for="u">Username</label><input class="form-control mb-3" id="u" name="username" autocomplete="username" required autofocus>
+<label class="form-label" for="p">Password</label><input class="form-control mb-3" id="p" type="password" name="password" autocomplete="current-password" required>
+<button class="btn btn-primary w-100">Sign in</button></form></div></div></div>{% endblock %}

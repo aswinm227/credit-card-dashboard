@@ -1,0 +1,13 @@
+# Published on this machine only (127.0.0.1). Do not change to 0.0.0.0 without a reverse proxy + HTTPS.
+services:
+  card-ledger:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ledger-data:/data
+    environment:
+      - CCD_SECURE_COOKIES=${CCD_SECURE_COOKIES:-0}
+volumes:
+  ledger-data:

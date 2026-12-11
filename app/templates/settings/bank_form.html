@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block body %}<div class="row justify-content-center"><div class="col-lg-9"><div class="panel">
+<h1 class="h5">{{ 'Edit' if b else 'Add' }} bank profile</h1>
+<form method="post">{{ csrf() }}<input type="hidden" name="next" value="{{ next }}">
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label" for="name">Bank name</label><input id="name" class="form-control" name="name" value="{{ b.name if b else '' }}" list="presets" required>
+<datalist id="presets">{% for n, code, dom, kw in presets %}<option value="{{ n }}">{% endfor %}</datalist></div>
+<div class="col-md-6"><label class="form-label" for="pc">Statement parser</label><select id="pc" class="form-select" name="parser_code">{% for code, cls in parsers.items() %}<option value="{{ code }}" {{ 'selected' if b and b.parser_code == code }}>{{ cls.bank_name }}</option>{% endfor %}</select></div>
+<div class="col-12"><label class="form-label" for="sr">Sender addresses or domains</label><input id="sr" class="form-control" name="sender_rules" value="{{ b.sender_rules if b else '' }}" placeholder="@hdfcbank.net, estatement@bank.com">
+<div class="form-text">Comma separated. Matches if the “From” header contains any entry. Suggested domains: {% for n, code, dom, kw in presets if dom %}{{ n }}: {{ dom }}{{ '; ' if not loop.last }}{% endfor %}. Verify against your own emails.</div></div>
+<div class="col-md-6"><label class="form-label" for="sk">Subject keywords</label><input id="sk" class="form-control" name="subject_keywords" value="{{ b.subject_keywords if b else '' }}" placeholder="credit card statement"></div>
+<div class="col-md-6"><label class="form-label" for="fp">PDF filename patterns</label><input id="fp" class="form-control" name="filename_patterns" value="{{ b.filename_patterns if b else '' }}" placeholder="*statement*.pdf"></div>
+<div class="col-12"><hr class="my-1"><h2 class="h6">PDF password</h2></div>
+<div class="col-md-4"><label class="form-label" for="pm">Rule type</label><select id="pm" class="form-select" name="password_mode">
+{% for v, l in [('none','No password'),('fixed','Fixed password'),('template','Template (name, date of birth…)')] %}<option value="{{ v }}" {{ 'selected' if b and b.password_mode == v }}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-md-8"><label class="form-label" for="pw">Fixed password</label><input id="pw" class="form-control" type="password" name="password" autocomplete="new-password" placeholder="{{ 'Saved (leave blank to keep)' if b and b.password_enc }}"></div>
+<div class="col-md-6"><label class="form-label" for="pt">Template</label><input id="pt" class="form-control mono" name="password_template" value="{{ b.password_template if b else '' }}" placeholder="{name4|upper}{dob_ddmm}">
+<div class="form-text">Variables: {% for k in help %}<code>{{ '{' ~ k ~ '}' }}</code> {% endfor %}. Add <code>|upper</code> or <code>|lower</code> to change case. Check your bank's email for the exact rule.</div></div>
+<div class="col-md-6"><div class="row g-2">
+{% for k, l in [('name','Cardholder name'),('dob','Date of birth (DDMMYYYY)'),('pan','PAN'),('mobile','Mobile')] %}<div class="col-6"><label class="form-label small" for="v{{ k }}">{{ l }}</label><input id="v{{ k }}" class="form-control form-control-sm" name="var_{{ k }}" value="{{ vars.get(k,'') }}" autocomplete="off"></div>{% endfor %}</div>
+<div class="form-text">Used only to build the password. Stored encrypted.</div></div>
+<div class="col-12"><label class="form-label" for="cfg">Custom parsing labels (optional, JSON)</label>
+<textarea id="cfg" class="form-control mono" name="parser_config" rows="3" placeholder='{"total_due": ["amount\s+to\s+pay"], "due_date": ["pay\s+before"]}'>{{ b.parser_config if b }}</textarea>
+<div class="form-text">Extra regular-expression labels tried before the defaults. Fields: total_due, min_due, statement_date, due_date, credit_limit and others.</div></div>
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="en" name="enabled" {{ 'checked' if not b or b.enabled }}><label class="form-check-label" for="en">Profile enabled</label></div></div>
+</div><div class="mt-3 d-flex gap-2"><button class="btn btn-primary">Save bank</button><a class="btn btn-outline-secondary" href="{{ next or url_for('settings.section', name='banks') }}">Cancel</a></div></form>
+</div></div></div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends layout %}{% from '_macros.html' import csrf %}
+{% block section %}<h1 class="h5">Database</h1>
+<dl class="row"><dt class="col-sm-3">Location</dt><dd class="col-sm-9 mono">{{ db_path }}</dd><dt class="col-sm-3">Size</dt><dd class="col-sm-9">{{ (db_size/1024)|round(1) }} KB</dd>
+{% for k, v in counts.items() %}<dt class="col-sm-3">{{ k }}</dt><dd class="col-sm-9">{{ v }}</dd>{% endfor %}</dl>
+<form method="post" action="{{ url_for('settings.database_check') }}">{{ csrf() }}<button class="btn btn-outline-secondary">Run integrity check</button></form>{% endblock %}

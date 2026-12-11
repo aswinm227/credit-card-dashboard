@@ -1,0 +1,33 @@
+{% macro badge(status, labels) %}<span class="badge-s b-{{ status }}">{{ labels.get(status, status) }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro nxt() %}<input type="hidden" name="next" value="{{ request.path }}">{% endmacro %}
+{% macro initials(name) %}{{ ((name or '?').split()|map('first')|join(''))[:2]|upper }}{% endmacro %}
+{% macro pager(page, pages, args) %}
+{% if pages > 1 %}<nav aria-label="Pages"><ul class="pagination pagination-sm mb-0">
+{% for p in range(1, pages + 1) %}<li class="page-item {{ 'active' if p == page }}"><a class="page-link"
+ href="?{{ dict(args.to_dict(), page=p)|urlencode }}">{{ p }}</a></li>{% endfor %}</ul></nav>{% endif %}
+{% endmacro %}
+{% macro bills_table(rows, labels, args, show_filters=True) %}
+<div class="table-responsive"><table class="table align-middle amount">
+<thead><tr><th>Bank</th><th>Card</th><th>Statement date</th><th class="text-end">Total due</th><th class="text-end">Minimum due</th><th>Due date</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+{% for s in rows %}<tr>
+<td>{{ s.bank_ref.name if s.bank_ref else '—' }}</td>
+<td>{{ s.card.display_name if s.card else '—' }}{% if s.card %} <span class="text-muted">••{{ s.card.last4 }}</span>{% endif %}</td>
+<td>{{ s.statement_date.strftime('%d %b %Y') if s.statement_date else '—' }}</td>
+<td class="text-end">{{ s.total_due|inr }}{% if s.paid_amount and s.balance %}<div class="small text-muted">{{ s.balance|inr }} left</div>{% endif %}</td>
+<td class="text-end">{{ s.min_due|inr }}</td>
+<td>{{ s.due_date.strftime('%d %b %Y') if s.due_date else '—' }}</td>
+<td>{{ badge(s.display_status, labels) }}</td>
+<td class="text-nowrap">
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.detail', sid=s.id) }}">View</a>
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.pdf', sid=s.id) }}" target="_blank" rel="noopener">PDF</a>
+{% if s.display_status == 'paid' %}
+<form class="d-inline" method="post" action="{{ url_for('main.unpay', sid=s.id) }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-sm btn-outline-secondary" data-confirm="Mark this bill as unpaid? Payments stay in history as voided.">Mark unpaid</button></form>
+{% else %}
+<form class="d-inline" method="post" action="{{ url_for('main.pay', sid=s.id) }}">{{ csrf() }}{{ nxt() }}<input type="hidden" name="amount" value="{{ s.balance }}"><button class="btn btn-sm btn-primary" data-confirm="Record a payment of {{ s.balance|inr }} today?">Mark paid</button></form>
+{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="8" class="text-muted py-4">No bills match. Run a sync, or adjust the filters.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}

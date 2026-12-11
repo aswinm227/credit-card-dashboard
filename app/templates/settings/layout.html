@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Settings · Card Ledger{% endblock %}
+{% block body %}
+<div class="row g-4"><div class="col-md-3"><div class="panel side p-2">
+{% for key, label in sections %}<a class="{{ 'active' if key == section }}" href="{{ url_for('settings.section', name=key) }}">{{ label }}</a>{% endfor %}
+</div></div><div class="col-md-9"><div class="panel">{% block section %}{% endblock %}</div></div></div>
+{% endblock %}

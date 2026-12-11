@@ -1,0 +1,8 @@
+{% extends layout %}{% from '_macros.html' import csrf, nxt %}
+{% block section %}<h1 class="h5">General settings</h1>
+<form method="post" action="{{ url_for('settings.save_general') }}">{{ csrf() }}{{ nxt() }}
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="ocr" name="ocr_enabled" {{ 'checked' if ocr }}><label class="form-check-label" for="ocr">Use OCR (Tesseract) for scanned statements that have no selectable text</label></div>
+<label class="form-label" for="rules">Transaction categories</label>
+<textarea class="form-control mono" id="rules" name="rules" rows="12">{{ rules_text }}</textarea>
+<div class="form-text">One category per line: <code>Category: keyword, keyword</code>. A transaction gets the first category whose keyword appears in its description; anything else is “Other”. Existing transactions keep their category; edit them on the statement page.</div>
+<button class="btn btn-primary mt-3">Save</button></form>{% endblock %}

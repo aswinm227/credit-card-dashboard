@@ -1,0 +1,7 @@
+{% extends 'setup/wizard_layout.html' %}
+{% block section %}
+<h1 class="h3">Welcome to Card Ledger <small class="text-muted fs-6">v{{ version }}</small></h1>
+<p>Card Ledger collects your credit card statements from Gmail, unlocks the password-protected PDFs, reads the amounts and due dates, and keeps everything in one dashboard. Setup takes about five minutes and is done entirely in this browser.</p>
+<div class="alert alert-info"><strong>Your data stays on this computer.</strong> Statements are processed locally. Nothing is sent to AI services or cloud storage. The app only asks Gmail for read-only access, and never stores full card numbers, CVVs, or PINs.</div>
+<a class="btn btn-primary" href="{{ url_for('auth.setup_step', step=2) }}">Start setup</a>
+{% endblock %}

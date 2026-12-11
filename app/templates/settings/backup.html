@@ -1,0 +1,20 @@
+{% extends layout %}{% from '_macros.html' import csrf %}
+{% block section %}<h1 class="h5">Backup and restore</h1>
+<form method="post" action="{{ url_for('settings.backup_create') }}" class="row g-2 align-items-end mb-3">{{ csrf() }}
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="full" name="full"><label class="form-check-label" for="full">Full backup including secrets and encryption key (encrypted with a passphrase)</label></div></div>
+<div class="col-md-6"><input class="form-control" type="password" name="passphrase" placeholder="Passphrase for full backup (12+ characters)" autocomplete="new-password" aria-label="Backup passphrase"></div>
+<div class="col-md-6"><button class="btn btn-primary" data-busy><span class="spinner-border spinner-border-sm spinner-inline"></span> Create backup now</button></div>
+<div class="form-text">A standard backup contains the database and PDFs but no passwords, OAuth secret or token. After restoring it you keep your current secrets.</div></form>
+<div class="table-responsive"><table class="table table-sm"><tbody>{% for b in backups %}<tr><td class="mono">{{ b.name }}</td><td>{{ b.when.strftime('%d %b %Y %H:%M') }}</td><td>{{ (b.size/1024)|round|int }} KB</td><td><a href="{{ url_for('settings.backup_download', name=b.name) }}">Download</a></td></tr>{% else %}<tr><td class="text-muted">No backups yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="h6 mt-4">Automatic backups</h2>
+<form method="post" action="{{ url_for('settings.backup_schedule') }}" class="row g-2">{{ csrf() }}
+<div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="ab" name="auto_backup" {{ 'checked' if s.auto_backup == '1' }}><label class="form-check-label" for="ab">Back up automatically</label></div></div>
+<div class="col-md-4"><label class="form-label" for="h">Every (hours)</label><input id="h" class="form-control" type="number" name="hours" min="1" value="{{ s.backup_interval_hours }}"></div>
+<div class="col-md-4"><label class="form-label" for="r">Keep for (days, 0 = forever)</label><input id="r" class="form-control" type="number" name="retention" min="0" value="{{ s.backup_retention_days }}"></div>
+<div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-secondary">Save schedule</button></div></form>
+<h2 class="h6 mt-4">Restore</h2>
+<form method="post" action="{{ url_for('settings.backup_restore') }}" enctype="multipart/form-data" class="row g-2">{{ csrf() }}
+<div class="col-md-6"><input class="form-control" type="file" name="backup" required aria-label="Backup file"></div>
+<div class="col-md-4"><input class="form-control" type="password" name="passphrase" placeholder="Passphrase (full backups)" autocomplete="off" aria-label="Passphrase"></div>
+<div class="col-md-2"><button class="btn btn-outline-danger w-100" data-confirm="Restoring replaces your current data with the backup. A copy of the current database is kept next to it. Continue?">Restore</button></div>
+<div class="form-text">The backup's checksums are verified before anything is replaced.</div></form>{% endblock %}

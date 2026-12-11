@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}
+{% block body %}<div class="row justify-content-center"><div class="col-md-6"><div class="panel mt-4">
+<h1 class="h4">Setup access token</h1>
+<p>You are not connecting from this computer. For safety, first-time setup needs the token printed in the application log
+(<code>journalctl --user -u card-ledger</code> or <code>docker compose logs</code>). Look for the line “Setup access token” (printed when the app starts), e.g. <code>docker compose logs card-ledger | grep "Setup access token"</code>.</p>
+<form method="post">{{ csrf() }}<input class="form-control mb-3" name="token" autocomplete="off" required>
+<button class="btn btn-primary">Continue</button></form></div></div></div>{% endblock %}

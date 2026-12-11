@@ -1,0 +1,22 @@
+{% extends layout %}{% from '_macros.html' import csrf, nxt %}
+{% block section %}<h1 class="h5">Gmail connection</h1>
+<p>Status: {% if connected %}<strong class="check-ok">Connected</strong>{% if email %} as {{ email }}{% endif %}{% else %}<strong class="check-bad">Not connected</strong>{% endif %}. Only the read-only Gmail permission is requested.</p>
+<details class="mb-3"><summary class="fw-semibold">How to create Google OAuth credentials (one-time, about 5 minutes)</summary>
+<ol class="mt-2">
+<li>Open <code>console.cloud.google.com</code>, create a project, and enable the <strong>Gmail API</strong> (APIs &amp; Services → Library).</li>
+<li>Go to <strong>OAuth consent screen</strong>. Choose “External”, fill in the app name and your email, and add your Gmail address as a <strong>test user</strong>.</li>
+<li>Go to <strong>Credentials → Create credentials → OAuth client ID</strong> and choose <strong>Web application</strong>.</li>
+<li>Under “Authorised redirect URIs” add exactly: <code>{{ redirect_uri }}</code></li>
+<li>Copy the Client ID and Client secret into the form below, save, then press <strong>Connect to Google</strong>.</li></ol>
+<p class="small text-muted">Apps in “Testing” mode have refresh tokens that Google expires after 7 days. To avoid reconnecting weekly, publish the consent screen to “In production” (it stays private to you; Google shows an “unverified app” warning you can accept for your own project).</p></details>
+<form method="post" action="{{ url_for('settings.save_gmail') }}">{{ csrf() }}{{ nxt() }}
+<label class="form-label" for="em">Gmail address</label><input id="em" class="form-control mb-3" name="email" type="email" value="{{ email }}" autocomplete="off">
+<label class="form-label" for="ci">OAuth client ID</label><input id="ci" class="form-control mb-3 mono" name="client_id" value="{{ client_id }}" autocomplete="off">
+<label class="form-label" for="cs">OAuth client secret</label><input id="cs" class="form-control mb-1" name="client_secret" type="password" autocomplete="new-password" placeholder="{{ 'Saved (leave blank to keep)' if has_secret else '' }}">
+<div class="form-text mb-3">Stored encrypted on this computer. It is never shown again.</div>
+<button class="btn btn-outline-secondary">Save credentials</button></form>
+<hr><div class="d-flex flex-wrap gap-2">
+<form method="post" action="{{ url_for('settings.gmail_connect') }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-primary" {{ 'disabled' if not has_secret }}>{{ 'Reconnect to Google' if connected else 'Connect to Google' }}</button></form>
+<form method="post" action="{{ url_for('settings.gmail_test') }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-outline-secondary" data-busy {{ 'disabled' if not connected }}><span class="spinner-border spinner-border-sm spinner-inline"></span> Test connection</button></form>
+{% if connected %}<form method="post" action="{{ url_for('settings.gmail_disconnect') }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-outline-danger" data-confirm="Disconnect Gmail and delete the saved token?">Disconnect</button></form>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends layout %}
+{% block section %}<h1 class="h5">Logs</h1><h2 class="h6">Synchronization runs</h2>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Started (UTC)</th><th>Trigger</th><th>Status</th><th>Checked</th><th>Imported</th><th>Review</th><th>Failed</th><th>Message</th></tr></thead><tbody>
+{% for l in syncs %}<tr><td>{{ l.started_at.strftime('%d %b %H:%M') }}</td><td>{{ l.trigger }}</td><td>{{ l.status }}</td><td>{{ l.emails_checked }}</td><td>{{ l.imported }}</td><td>{{ l.review }}</td><td>{{ l.failed }}</td><td class="small">{{ l.message }}</td></tr>{% else %}<tr><td colspan="8" class="text-muted">No syncs yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="h6 mt-3">Audit trail</h2><div class="table-responsive"><table class="table table-sm"><tbody>
+{% for a in audits %}<tr><td>{{ a.at.strftime('%d %b %H:%M') }}</td><td>{{ a.action }}</td><td>{{ '#' ~ a.statement_id if a.statement_id }}</td><td class="small">{{ a.detail }}</td></tr>{% else %}<tr><td class="text-muted">No edits or deletions yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

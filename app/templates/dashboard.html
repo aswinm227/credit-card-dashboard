@@ -1,0 +1,54 @@
+{% extends 'base.html' %}{% from '_macros.html' import badge, csrf, initials, bills_table, pager %}
+{% block body %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+<h1 class="h4 m-0">Dashboard</h1>
+<div class="d-flex gap-2 align-items-center">
+<form method="get" class="d-flex gap-2"><label class="visually-hidden" for="period">Reporting period</label>
+<select id="period" name="period" class="form-select form-select-sm" data-autosubmit>
+{% for v, l in [('this_month','This month'),('last_month','Last month'),('last_3','Last 3 months'),('year','This year'),('all','All time')] %}<option value="{{ v }}" {{ 'selected' if v == period }}>{{ l }}</option>{% endfor %}</select>
+<noscript><button class="btn btn-sm btn-outline-secondary">Apply</button></noscript></form>
+<form method="post" action="{{ url_for('main.sync_run') }}">{{ csrf() }}<button class="btn btn-sm btn-primary" data-busy {{ 'disabled' if syncing }}>
+<span class="spinner-border spinner-border-sm spinner-inline" aria-hidden="true"></span> {{ 'Syncing…' if syncing else 'Sync now' }}</button></form></div></div>
+
+<div id="sync-state" data-running="{{ 1 if syncing else 0 }}" class="small text-muted mb-3">
+{% if last_sync %}Last sync: {{ last_sync.finished_at.strftime('%d %b %H:%M') if last_sync.finished_at else 'in progress' }} UTC · {{ last_sync.status }} · {{ last_sync.emails_checked }} emails checked, {{ last_sync.imported }} imported, {{ last_sync.failed }} failed{% else %}No sync has run yet.{% endif %}
+{% if next_sync %} · Next: {{ next_sync.strftime('%d %b %H:%M') }}{% endif %}</div>
+
+{% if review_count %}<div class="alert alert-warning">{{ review_count }} statement{{ 's' if review_count != 1 }} need your attention. <a href="{{ url_for('main.review') }}">Open review queue</a></div>{% endif %}
+
+<div class="row g-3 mb-4">
+{% for label, val in [('Total outstanding', stats.outstanding|inr), ('Minimum due (open bills)', stats.min_due|inr), ('Active cards', stats.cards), ('Unpaid bills', stats.unpaid), ('Due within ' ~ reminder_days ~ ' days' if reminder_days != 7 else 'Due within 7 days', stats.due_soon), ('Overdue', stats.overdue)] %}
+<div class="col-6 col-lg-4 col-xl-2"><div class="stat"><div class="l">{{ label }}</div><div class="v amount {{ 'text-danger' if label == 'Overdue' and stats.overdue }}">{{ val }}</div></div></div>{% endfor %}
+</div>
+<p class="small text-muted">Totals above cover all open bills. Billed in selected period: <strong class="amount">{{ stats.period_total|inr }}</strong>.</p>
+
+<h2 class="h5 mb-3">Your cards</h2>
+<div class="row g-3 mb-4">
+{% for c in cards %}{% set s = latest[c.id] %}{% set st = s.display_status if s else 'review' %}
+<div class="col-md-6 col-xl-4"><div class="cardtile s-{{ st if s else 'none' }}">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="initials">{{ initials(c.bank.name) }}</span>
+<div><div class="fw-semibold">{{ c.display_name }} <span class="text-muted">••{{ c.last4 }}</span></div><div class="small text-muted">{{ c.bank.name }}</div></div>
+<div class="ms-auto">{% if s %}{{ badge(st, labels) }}{% endif %}</div></div>
+{% if s %}<div class="d-flex justify-content-between align-items-end amount">
+<div><div class="small text-muted">Statement amount</div><div class="fs-5 fw-semibold">{{ s.total_due|inr }}</div>
+<div class="small text-muted">Minimum {{ s.min_due|inr }}</div></div>
+<div class="text-end">{% if s.display_status != 'paid' and s.days_left is not none %}<div class="days">{{ s.days_left if s.days_left >= 0 else -s.days_left }}</div><div class="small text-muted">{{ 'days left' if s.days_left >= 0 else 'days overdue' }}</div>{% endif %}</div></div>
+<div class="small text-muted mt-2">Statement {{ s.statement_date.strftime('%d %b %Y') if s.statement_date }} · Due {{ s.due_date.strftime('%d %b %Y') if s.due_date else '—' }}</div>
+<a class="stretched-link" href="{{ url_for('main.detail', sid=s.id) }}" aria-label="Open latest statement for {{ c.display_name }}"></a>
+{% else %}<p class="text-muted m-0">No statement imported yet.</p>{% endif %}
+</div></div>
+{% else %}<div class="col-12"><div class="panel text-muted">No cards yet. <a href="{{ url_for('settings.section', name='cards') }}">Add your first card</a> so statements can be matched to it.</div></div>{% endfor %}
+</div>
+
+<h2 class="h5 mb-3">Bills</h2>
+<div class="panel">
+<form method="get" class="row g-2 mb-3"><input type="hidden" name="period" value="{{ period }}">
+<div class="col-md-5"><input class="form-control form-control-sm" name="q" value="{{ args.get('q','') }}" placeholder="Search bank or card" aria-label="Search"></div>
+<div class="col-6 col-md-3"><select class="form-select form-select-sm" name="status" aria-label="Status"><option value="">All statuses</option>
+{% for k, l in labels.items() if k != 'review' %}<option value="{{ k }}" {{ 'selected' if args.get('status') == k }}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-6 col-md-2"><select class="form-select form-select-sm" name="sort" aria-label="Sort"><option value="date">Statement date</option><option value="due" {{ 'selected' if args.get('sort')=='due' }}>Due date</option><option value="amount" {{ 'selected' if args.get('sort')=='amount' }}>Amount</option><option value="bank" {{ 'selected' if args.get('sort')=='bank' }}>Bank</option></select></div>
+<div class="col-md-2"><button class="btn btn-sm btn-outline-secondary w-100">Apply</button></div></form>
+{{ bills_table(rows, labels, args) }}
+<div class="d-flex justify-content-between align-items-center"><span class="small text-muted">{{ total }} bill{{ 's' if total != 1 }}</span>{{ pager(page, pages, args) }}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% from '_macros.html' import badge, csrf, nxt %}
+{% block title %}Statement · Card Ledger{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+<h1 class="h4 m-0">{{ st.card.display_name if st.card else 'Unassigned statement' }} <span class="text-muted">{{ st.statement_date.strftime('%b %Y') if st.statement_date }}</span> {{ badge(st.display_status, labels) }}</h1>
+<div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="{{ url_for('main.pdf', sid=st.id) }}">Open original PDF</a>
+<form method="post" action="{{ url_for('main.delete', sid=st.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-danger" data-confirm="Delete this statement, its transactions and its PDF? This cannot be undone.">Delete</button></form></div></div>
+
+{% if st.status == 'review' %}<div class="alert alert-warning"><strong>Needs review:</strong> {{ st.review_reason }}
+<form method="post" action="{{ url_for('main.retry', sid=st.id) }}" class="row g-2 mt-2 align-items-end">{{ csrf() }}
+<div class="col-md-3"><label class="form-label small" for="rb">Bank</label><select id="rb" class="form-select form-select-sm" name="bank_id"><option value="">Keep</option>{% for b in banks %}<option value="{{ b.id }}" {{ 'selected' if st.bank_id == b.id }}>{{ b.name }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label small" for="rc">Card</label><select id="rc" class="form-select form-select-sm" name="card_id"><option value="">Auto-detect</option>{% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if st.card_id == c.id }}>{{ c.display_name }} ••{{ c.last4 }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label small" for="rp">PDF password (used once, not saved)</label><input id="rp" type="password" name="password" class="form-control form-control-sm" autocomplete="off"></div>
+<div class="col-md-3"><button class="btn btn-sm btn-primary w-100" data-busy><span class="spinner-border spinner-border-sm spinner-inline" aria-hidden="true"></span> Retry extraction</button></div></form></div>{% endif %}
+
+<div class="row g-3"><div class="col-lg-7"><div class="panel">
+<h2 class="h6">Statement details</h2>
+<form method="post" action="{{ url_for('main.edit', sid=st.id) }}" class="row g-2">{{ csrf() }}
+<div class="col-md-6"><label class="form-label small" for="eb">Bank</label><select id="eb" class="form-select form-select-sm" name="bank_id">{% for b in banks %}<option value="{{ b.id }}" {{ 'selected' if st.bank_id == b.id }}>{{ b.name }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label small" for="ec">Card</label><select id="ec" class="form-select form-select-sm" name="card_id"><option value="">— none —</option>{% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if st.card_id == c.id }}>{{ c.display_name }} ••{{ c.last4 }}</option>{% endfor %}</select></div>
+{% for f, l in [('statement_date','Statement date'),('due_date','Payment due date'),('period_start','Period start'),('period_end','Period end')] %}
+<div class="col-6 col-md-3"><label class="form-label small" for="f_{{ f }}">{{ l }}</label><input id="f_{{ f }}" type="date" class="form-control form-control-sm" name="{{ f }}" value="{{ st[f] or '' }}"></div>{% endfor %}
+{% for f, l in [('total_due','Total due'),('min_due','Minimum due'),('previous_balance','Previous balance'),('payments_received','Payments received'),('purchases','Purchases'),('fees','Fees'),('interest','Interest'),('gst','GST'),('credit_limit','Credit limit'),('available_limit','Available limit')] %}
+<div class="col-6 col-md-4"><label class="form-label small" for="f_{{ f }}">{{ l }} (₹)</label><input id="f_{{ f }}" inputmode="decimal" class="form-control form-control-sm amount" name="{{ f }}" value="{{ st[f] if st[f] is not none else '' }}"></div>{% endfor %}
+<div class="col-12 d-flex gap-2 mt-2"><button class="btn btn-sm btn-outline-secondary" name="action" value="save">Save changes</button>
+{% if st.status == 'review' %}<button class="btn btn-sm btn-primary" name="action" value="approve">Approve and import</button>{% endif %}</div></form>
+<p class="small text-muted mt-3 mb-0">Extraction confidence {{ (st.confidence * 100)|round|int }}%{% if st.manually_edited %} · edited manually{% endif %}. Values that were not found stay blank.</p></div></div>
+
+<div class="col-lg-5"><div class="panel"><h2 class="h6">Payments</h2>
+{% if st.status == 'imported' %}<p class="amount mb-2">Paid {{ st.paid_amount|inr }} of {{ st.total_due|inr }} · Balance {{ st.balance|inr }}</p>
+<table class="table table-sm amount"><tbody>{% for p in st.payments %}<tr class="{{ 'text-decoration-line-through text-muted' if p.voided }}"><td>{{ p.paid_on.strftime('%d %b %Y') }}</td><td class="text-end">{{ p.amount|inr }}</td><td>{{ p.reference }}</td></tr>{% else %}<tr><td class="text-muted">No payments recorded.</td></tr>{% endfor %}</tbody></table>
+<form method="post" action="{{ url_for('main.pay', sid=st.id) }}" class="row g-2">{{ csrf() }}
+<div class="col-6"><label class="form-label small" for="pd">Payment date</label><input id="pd" type="date" name="paid_on" class="form-control form-control-sm" value="{{ today }}" required></div>
+<div class="col-6"><label class="form-label small" for="pa">Amount paid (₹)</label><input id="pa" name="amount" inputmode="decimal" class="form-control form-control-sm" value="{{ st.balance }}" required></div>
+<div class="col-6"><label class="form-label small" for="pr">Reference (optional)</label><input id="pr" name="reference" class="form-control form-control-sm"></div>
+<div class="col-6"><label class="form-label small" for="pn">Notes (optional)</label><input id="pn" name="notes" class="form-control form-control-sm"></div>
+<div class="col-12"><button class="btn btn-sm btn-primary">Record payment</button></div></form>
+<div class="d-flex gap-2 mt-2"><form method="post" action="{{ url_for('main.schedule', sid=st.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">{{ 'Clear schedule' if st.scheduled else 'Mark payment scheduled' }}</button></form>
+<form method="post" action="{{ url_for('main.unpay', sid=st.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary" data-confirm="Mark as unpaid? Existing payments are kept as voided history.">Mark unpaid</button></form></div>
+{% else %}<p class="text-muted">Approve this statement to start tracking payments.</p>{% endif %}</div></div></div>
+
+<div class="panel mt-3" id="transactions"><h2 class="h6">Transactions ({{ st.transactions|length }})</h2>
+<div class="table-responsive"><table class="table table-sm align-middle amount"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="text-end">Amount</th><th></th></tr></thead><tbody>
+{% for t in st.transactions|sort(attribute='txn_date') %}<tr>
+<td><form id="tx{{ t.id }}" method="post" action="{{ url_for('main.txn_edit', tid=t.id) }}">{{ csrf() }}</form>{{ t.txn_date.strftime('%d %b') if t.txn_date }}</td>
+<td><input form="tx{{ t.id }}" class="form-control form-control-sm" name="description" value="{{ t.description }}" aria-label="Description">{% if t.emi_info %}<span class="small text-muted">EMI: {{ t.emi_info }}</span>{% endif %}</td>
+<td><select form="tx{{ t.id }}" class="form-select form-select-sm" name="category" aria-label="Category">{% for c in cats %}<option {{ 'selected' if c == t.category }}>{{ c }}</option>{% endfor %}</select></td>
+<td class="text-end"><input form="tx{{ t.id }}" class="form-control form-control-sm text-end" name="amount" value="{{ t.amount }}" aria-label="Amount" size="9"><label class="small"><input form="tx{{ t.id }}" type="checkbox" name="is_credit" value="1" {{ 'checked' if t.is_credit }}> credit</label></td>
+<td><button form="tx{{ t.id }}" class="btn btn-sm btn-outline-secondary">Save</button></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No transactions were detected in this PDF.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

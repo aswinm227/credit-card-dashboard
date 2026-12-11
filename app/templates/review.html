@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Review queue · Card Ledger{% endblock %}
+{% block body %}<h1 class="h4 mb-3">Needs your attention</h1>
+<div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>File</th><th>Bank</th><th>Why</th><th>Received</th><th></th></tr></thead><tbody>
+{% for s in items %}<tr><td class="mono">{{ s.filename }}</td><td>{{ s.bank_ref.name if s.bank_ref else 'Unknown' }}</td>
+<td>{{ s.review_reason }}</td><td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+<td><a class="btn btn-sm btn-primary" href="{{ url_for('main.detail', sid=s.id) }}">Review</a></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted py-4">Nothing to review. Failed or uncertain statements will appear here instead of being dropped.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

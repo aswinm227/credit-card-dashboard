@@ -1,0 +1,24 @@
+{% from '_macros.html' import csrf %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Card Ledger{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head><body>
+{% if session.get('uid') %}
+<nav class="navbar navbar-expand-md navbar-ccd"><div class="container-xl">
+<a class="navbar-brand fw-bold" href="{{ url_for('main.dashboard') }}">Card Ledger</a>
+<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nv" aria-label="Menu"><span class="navbar-toggler-icon" style="filter:invert(1)"></span></button>
+<div class="collapse navbar-collapse" id="nv"><ul class="navbar-nav me-auto">
+{% for ep, label in [('main.dashboard','Dashboard'),('main.history','Statements'),('main.review','Review'),('main.reports_page','Reports'),('settings.index','Settings')] %}
+<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == ep or (ep=='settings.index' and request.blueprint=='settings') }}" href="{{ url_for(ep) }}">{{ label }}</a></li>{% endfor %}
+</ul><form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-light">Sign out</button></form></div></div></nav>
+{% endif %}
+<main class="container-xl py-4">
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+<div class="alert alert-{{ cat }} alert-dismissible" role="alert">{{ m }}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

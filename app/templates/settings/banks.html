@@ -1,0 +1,11 @@
+{% extends layout %}{% from '_macros.html' import csrf, nxt %}
+{% block section %}<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h5 m-0">Bank profiles</h1>
+<a class="btn btn-primary btn-sm" href="{{ url_for('settings.bank_form', next=request.path) }}">Add bank</a></div>
+<p class="text-muted">A profile tells the app how to recognise a bank's emails and how to unlock its PDFs. Banks use different password conventions, so set each one separately.</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Bank</th><th>Matches</th><th>Password rule</th><th>Cards</th><th></th></tr></thead><tbody>
+{% for b in banks %}<tr class="{{ 'text-muted' if not b.enabled }}"><td>{{ b.name }}{% if not b.enabled %} <span class="small">(disabled)</span>{% endif %}</td>
+<td class="small">{{ b.sender_rules or '—' }}</td><td>{{ {'none':'None','fixed':'Fixed password','template':'Template'}[b.password_mode] }}</td><td>{{ b.cards|length }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('settings.bank_form', bid=b.id, next=request.path) }}">Edit</a>
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('settings.bank_test', bid=b.id) }}">Test</a>
+<form class="d-inline" method="post" action="{{ url_for('settings.bank_delete', bid=b.id) }}">{{ csrf() }}{{ nxt() }}<button class="btn btn-sm btn-outline-danger" data-confirm="Delete {{ b.name }}?">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted py-3">No banks yet. Add the banks whose statements arrive in your Gmail.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

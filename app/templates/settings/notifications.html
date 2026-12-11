@@ -1,0 +1,5 @@
+{% extends layout %}{% from '_macros.html' import csrf %}
+{% block section %}<h1 class="h5">Notifications</h1>
+<form method="post" action="{{ url_for('settings.save_notifications') }}">{{ csrf() }}
+<label class="form-label" for="rd">Highlight bills due within (days)</label><input id="rd" class="form-control mb-3" style="max-width:10rem" type="number" min="1" max="30" name="reminder_days" value="{{ reminder_days }}">
+<p class="small text-muted">Reminders appear on the dashboard. Email and push notifications are not implemented.</p><button class="btn btn-primary">Save</button></form>{% endblock %}
