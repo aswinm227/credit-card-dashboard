@@ -1,0 +1,24 @@
+Axis Bank ACE Credit Card Statement
+PAYMENT SUMMARY
+Total Payment Due Minimum Payment Due Statement Period Payment Due Date Statement Generation Date
+4,916.41 Dr 100.00 Dr 12/11/2026 - 10/12/2026 30/12/2026 10/12/2026
+Credit Card Number Credit Limit Available Credit Limit Available Cash Limit
+For hassle free payments register for
+400000******3333 155,000.00 150,083.59 46,500.00 Auto-Debit facility on 18605005555
+Previous Balance - Payments - Credits + Purchase + Cash Advance + Other Debit&Charges =Total Payment Due Making only the minimum payment every
+month would result in the repayment stretching
+9,503.60 Dr 9,501.60 133.00 5,047.41 0.00 0.00 4,916.41 Dr over years with consequent interest payment
+Account Summary
+DATE TRANSACTION DETAILS MERCHANT CATEGORY AMOUNT (Rs.) CASHBACK EARNED
+Card No: 400000******3333 Name CARD HOLDER
+10/11/2026 GOOGLE PLAY,MUMBAI MISC STORE 2.00 Cr 0.00 Dr
+11/11/2026 EXAMPLE STORE,PUNE DEPT STORES 202.00 Dr 3.00 Cr
+19/11/2026 AMAZON PAY INDIA PR,BANGALORE MISC STORE 850.00 Dr 13.00 Cr
+22/11/2026 EXAMPLE STORE,PUNE DEPT STORES 1,046.00 Dr 16.00 Cr
+25/11/2026 BBPS PAYMENT RECEIVED - IF000000BAMAAAAGH000 9,501.60 Cr 0.00 Dr
+29/11/2026 GOOGLE PLAY,MUMBAI MISC STORE 2.00 Dr 0.00 Cr
+29/11/2026 EXAMPLE STORE,PUNE DEPT STORES 2,922.00 Dr 44.00 Cr
+03/12/2026 GOOGLE CLOUD CYBS SI,MUMBAI MISCELLANEOUS 25.41 Dr 0.00 Cr
+06/12/2026 CASHBACK CREDIT NOV26-OTHERS:129 129.00 Cr 0.00 Dr
+06/12/2026 GOOGLE PLAY,MUMBAI MISC STORE 2.00 Cr 0.00 Dr
+**** End of Statement ****

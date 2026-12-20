@@ -11,7 +11,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;height:100%}
 .stat .v{font-size:1.55rem;font-weight:650;letter-spacing:-.01em}
 .stat .l{color:var(--muted);font-size:.85rem}
-.cardtile{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:var(--radius);padding:1rem 1.1rem;height:100%}
+.cardtile{position:relative;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:var(--radius);padding:1rem 1.1rem;height:100%}
 .cardtile.s-paid{border-left-color:var(--ok)}.cardtile.s-pending,.cardtile.s-scheduled{border-left-color:var(--info)}
 .cardtile.s-due_soon,.cardtile.s-partial{border-left-color:var(--warn)}.cardtile.s-overdue{border-left-color:var(--bad)}
 .cardtile.s-review{border-left-color:var(--review)}

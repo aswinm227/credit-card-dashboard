@@ -56,10 +56,12 @@ def test_login_logout_and_rate_limit(client, admin):
     assert client.get("/").status_code == 302
 
 
-def test_open_redirect_blocked(client, admin):
+def test_open_redirect_blocked(app, client, admin):
     r = client.post("/login?next=https://evil.example", data={"username": "owner", "password": "Str0ng!Passw0rd#"})
     assert r.headers["Location"] == "/"
-    assert sec.safe_next("//evil.com", "/") == "/" and sec.safe_next("/ok", "/") == "/ok"
+    with app.test_request_context():
+        assert sec.safe_next("//evil.com", "/") == "/" and sec.safe_next("/ok", "/") == "/ok"
+        assert sec.safe_next("/\\evil.com", "/") == "/"
 
 
 def test_csrf_enforced(app, admin):
@@ -143,3 +145,57 @@ def test_all_pages_render(logged, hdfc):
                                           "security", "backup", "notifications", "logs", "about")]:
         assert logged.get(url).status_code == 200, url
     assert logged.get("/settings/nope").status_code == 404
+
+
+def test_subpath_and_proxy(tmp_path, monkeypatch):
+    monkeypatch.setenv("CCD_URL_PREFIX", "/card")
+    monkeypatch.setenv("CCD_BEHIND_PROXY", "1")
+    from app import create_app
+    a = create_app({"TESTING": True, "INSTANCE_DIR": str(tmp_path / "i"), "WTF_CSRF_ENABLED": False,
+                    "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 's.db'}", "START_SCHEDULER": False})
+    c = a.test_client()
+    with a.app_context():
+        a_ = Admin(username="owner", password_hash=sec.hash_password("Str0ng!Passw0rd#"))
+        db.session.add(a_)
+        settings.set_("setup_complete", "1")
+        db.session.commit()
+    # works whether or not Apache strips the prefix
+    for path in ("/card/login", "/login"):
+        r = c.get(path, headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "website.in"})
+        html = r.get_data(as_text=True)
+        assert r.status_code == 200 and 'href="/card/static/css/app.css"' in html, path
+    r = c.get("/card/statements")
+    assert r.headers["Location"].startswith("/card/login?next=/statements")
+    r = c.post("/card/login?next=/statements", data={"username": "owner", "password": "Str0ng!Passw0rd#"})
+    assert r.headers["Location"] == "/card/statements"
+    assert "Path=/card" in r.headers["Set-Cookie"]
+    html = c.get("/card/").get_data(as_text=True)
+    assert 'data-url="/card/sync/status"' in html and 'action="/card/sync/run"' in html
+
+
+def test_proxy_forwarded_ip_cannot_fake_localhost_setup(tmp_path, monkeypatch):
+    monkeypatch.setenv("CCD_BEHIND_PROXY", "1")
+    from app import create_app
+    a = create_app({"TESTING": True, "INSTANCE_DIR": str(tmp_path / "i"), "WTF_CSRF_ENABLED": False,
+                    "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 's.db'}", "START_SCHEDULER": False})
+    c = a.test_client()
+    r = c.get("/setup", headers={"X-Forwarded-For": "203.0.113.9"}, environ_base={"REMOTE_ADDR": "127.0.0.1"})
+    assert r.status_code == 302 and "/setup/token" in r.headers["Location"]  # real client is remote -> token needed
+
+
+def test_dashboard_card_link_is_contained_in_its_tile():
+    """The tile uses Bootstrap's stretched-link. Without a positioned parent, the link's clickable
+    area covers the whole page, so clicking anywhere on the dashboard opens a statement."""
+    import re
+    from pathlib import Path
+    css = (Path(__file__).parent.parent / "app" / "static" / "css" / "app.css").read_text()
+    rule = re.search(r"\.cardtile\{([^}]*)\}", css).group(1)
+    assert "position:relative" in rule.replace(" ", "")
+
+
+def test_imported_statement_can_be_re_extracted(logged, hdfc):
+    st = _statement(hdfc)
+    html = logged.get(f"/statements/{st.id}").get_data(as_text=True)
+    assert "Re-extract" in html
+    r = logged.post(f"/statements/{st.id}/retry")
+    assert r.status_code == 302

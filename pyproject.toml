@@ -1,6 +1,6 @@
 [project]
 name = "card-ledger"
-version = "1.0.0"
+version = "1.0.1"
 description = "Self-hosted credit card statement manager and dashboard"
 requires-python = ">=3.11"
 license = { text = "MIT" }

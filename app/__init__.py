@@ -6,11 +6,12 @@ from pathlib import Path
 
 from flask import Flask, redirect, request, session, url_for
 from flask_migrate import upgrade
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import BASE_DIR, Config
 from .extensions import csrf, db, migrate
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 OPEN_ENDPOINTS = {"static", "auth.login", "healthz"}
 LOOPBACK = {"127.0.0.1", "::1"}
 
@@ -28,6 +29,17 @@ def create_app(overrides: dict | None = None) -> Flask:
     inst = Path(app.config["INSTANCE_DIR"])
     inst.mkdir(parents=True, exist_ok=True)
     app.config["SECRET_KEY"] = _flask_secret(inst)
+    prefix = os.environ.get("CCD_URL_PREFIX", "").strip().rstrip("/")
+    if prefix and not prefix.startswith("/"):
+        prefix = "/" + prefix
+    app.config["URL_PREFIX"] = prefix
+    app.config["SESSION_COOKIE_PATH"] = prefix or "/"
+    app.config["SESSION_COOKIE_NAME"] = "ccd_session"
+    if prefix:
+        app.wsgi_app = PrefixMiddleware(app.wsgi_app, prefix)
+    if os.environ.get("CCD_BEHIND_PROXY") == "1":
+        # Trust exactly one proxy hop (Apache) for client IP, scheme and host.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("pdfminer").setLevel(logging.ERROR)
@@ -105,6 +117,21 @@ def create_app(overrides: dict | None = None) -> Flask:
 
         scheduler.start(app)
     return app
+
+
+class PrefixMiddleware:
+    """Serve the app under a URL prefix such as /card (works whether or not the proxy strips it)."""
+
+    def __init__(self, wsgi, prefix: str):
+        self.wsgi, self.prefix = wsgi, prefix
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if path == self.prefix or path.startswith(self.prefix + "/"):
+            path = path[len(self.prefix):] or "/"
+        environ["SCRIPT_NAME"] = self.prefix
+        environ["PATH_INFO"] = path
+        return self.wsgi(environ, start_response)
 
 
 def _is_reloader_parent() -> bool:

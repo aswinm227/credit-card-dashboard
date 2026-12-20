@@ -1,0 +1,24 @@
+STATEMENT DATE
+August 12, 2026
+PAYMENT DUE DATE
+August 30, 2026
+STATEMENT SUMMARY
+Total Amount due
+`0.00 = + + -
+Minimum Amount due CREDIT SUMMARY
+`0.00
+Credit Limit (Including cash) Available Credit (Including cash) Cash Limit Available Cash
+Interest will be charged if your
+total amount due is not paid `1,00,000.00 `1,00,000.00 `10,000.00 `10,000.00
+SPENDS OVERVIEW
+Date SerNo. Transaction Details Reward Intl.# Amount (in`)
+Points amount
+4000XXXXXXXX1111
+27/07/2026 10000000000 BBPS Payment received 0 441.24 CR
+# International Spends
+Statement period : July 13, 2026 to August 12, 2026 l For RuPay/American Express/ Visa/Mastercard Credit Cards: Fuel surcharge and corresponding Goods and Services Tax (GST)
+For any query, you may write to us on help.amazonpaycc@icicibank.com or call us at 1800 102 0123.
+Our registered office address: ICICI Bank Tower, Near Chakli Circle, Old Padra Road, Vadodara, 390 007.
+ICICI Bank Credit Card GST Number: 27AAACI1195H3ZK
+Previous Balance Purchases / Charges Cash Advances Payments / Credits
+`441.24 `0.00 `0.00 `441.24

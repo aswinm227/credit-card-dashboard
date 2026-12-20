@@ -21,12 +21,20 @@ def get_parser(code: str):
 
 
 def detect_parser(text: str):
-    """Pick the parser whose bank identifiers appear in the text."""
+    """Pick the parser whose bank identifiers appear most often in the text.
+
+    Counting (rather than taking the first hit) matters because statements mention other banks
+    and card networks in their small print, e.g. "American Express" in an ICICI footer.
+    """
     low = text.lower()
+    best, best_hits = GenericParser, 0
     for cls in PARSERS.values():
-        if cls.code != "generic" and any(i in low for i in cls.identifiers):
-            return cls
-    return GenericParser
+        if cls.code == "generic":
+            continue
+        hits = sum(low.count(i) for i in cls.identifiers)
+        if hits > best_hits:
+            best, best_hits = cls, hits
+    return best
 
 
 __all__ = ["PARSERS", "get_parser", "detect_parser", "BaseParser", "ParseResult"]

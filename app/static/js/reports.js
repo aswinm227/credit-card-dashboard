@@ -12,7 +12,7 @@
   }
   function load() {
     var q = new URLSearchParams(new FormData(document.getElementById("report-filters"))).toString();
-    fetch("/reports/data?" + q, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(root.dataset.url + "?" + q, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
       document.getElementById("ytd").textContent = "₹" + d.ytd.toLocaleString("en-IN", {minimumFractionDigits: 2});
       draw("c-monthly", "bar", d.months, [{label: "Billed (₹)", data: d.monthly_bills, backgroundColor: C[0]}]);
       draw("c-outstanding", "line", d.months, [{label: "Outstanding (₹)", data: d.outstanding, borderColor: C[5], tension: .2}]);

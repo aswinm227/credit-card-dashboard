@@ -10,7 +10,7 @@
 <form method="post" action="{{ url_for('main.sync_run') }}">{{ csrf() }}<button class="btn btn-sm btn-primary" data-busy {{ 'disabled' if syncing }}>
 <span class="spinner-border spinner-border-sm spinner-inline" aria-hidden="true"></span> {{ 'Syncing…' if syncing else 'Sync now' }}</button></form></div></div>
 
-<div id="sync-state" data-running="{{ 1 if syncing else 0 }}" class="small text-muted mb-3">
+<div id="sync-state" data-url="{{ url_for('main.sync_status') }}" data-running="{{ 1 if syncing else 0 }}" class="small text-muted mb-3">
 {% if last_sync %}Last sync: {{ last_sync.finished_at.strftime('%d %b %H:%M') if last_sync.finished_at else 'in progress' }} UTC · {{ last_sync.status }} · {{ last_sync.emails_checked }} emails checked, {{ last_sync.imported }} imported, {{ last_sync.failed }} failed{% else %}No sync has run yet.{% endif %}
 {% if next_sync %} · Next: {{ next_sync.strftime('%d %b %H:%M') }}{% endif %}</div>
 

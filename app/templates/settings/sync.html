@@ -6,7 +6,7 @@
 <div class="col-md-4"><label class="form-label" for="isd">First scan looks back (days)</label><input id="isd" class="form-control" type="number" min="1" name="initial_scan_days" value="{{ s.initial_scan_days }}"></div>
 <div class="col-md-4"><label class="form-label" for="me">Max emails per sync</label><input id="me" class="form-control" type="number" min="1" max="500" name="max_emails" value="{{ s.max_emails }}"></div>
 <div class="col-12"><label class="form-label" for="q">Gmail search query</label><input id="q" class="form-control mono" name="gmail_query" value="{{ s.gmail_query }}">
-<div class="form-text">Same syntax as the Gmail search box. A date filter is added automatically. Current: <code>{{ query_preview }}</code></div></div>
+<div class="form-text">Same syntax as the Gmail search box. A date filter (<code>after:</code>) is added automatically unless you type your own <code>after:YYYY/MM/DD</code> or <code>newer_than:90d</code> here, e.g. <code>... after:2026/01/01 before:2026/07/01</code>. Current: <code>{{ query_preview }}</code></div></div>
 <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="po" name="pdf_only" {{ 'checked' if s.pdf_only == '1' }}><label class="form-check-label" for="po">Only process PDF attachments</label></div>
 <div class="form-text">Duplicate statements are always skipped: each Gmail attachment and each PDF is imported once.</div></div></div>
 <button class="btn btn-primary mt-3">Save</button></form><hr>

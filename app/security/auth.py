@@ -62,8 +62,11 @@ def safe_next(target: str | None, default: str) -> str:
     if not target:
         return default
     p = urlparse(target)
-    if p.scheme or p.netloc or not target.startswith("/") or target.startswith("//"):
+    if p.scheme or p.netloc or not target.startswith("/") or target.startswith("//") or "\\" in target:
         return default
+    root = request.script_root
+    if root and target != root and not target.startswith(root + "/"):
+        target = root + target  # targets built from request.path lack the proxy prefix
     return target
 
 

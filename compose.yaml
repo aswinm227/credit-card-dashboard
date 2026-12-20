@@ -1,4 +1,4 @@
-# Published on this machine only (127.0.0.1). Do not change to 0.0.0.0 without a reverse proxy + HTTPS.
+# Published on this machine only (127.0.0.1:8080). Apache on the host proxies https://example.com/card/ to it.
 services:
   card-ledger:
     build: .
@@ -8,6 +8,8 @@ services:
     volumes:
       - ledger-data:/data
     environment:
-      - CCD_SECURE_COOKIES=${CCD_SECURE_COOKIES:-0}
+      - CCD_URL_PREFIX=${CCD_URL_PREFIX:-/card}
+      - CCD_BEHIND_PROXY=${CCD_BEHIND_PROXY:-1}
+      - CCD_SECURE_COOKIES=${CCD_SECURE_COOKIES:-1}
 volumes:
   ledger-data:

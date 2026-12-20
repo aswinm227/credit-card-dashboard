@@ -1,4 +1,5 @@
 import logging
+import re
 import threading
 from datetime import timedelta
 
@@ -11,7 +12,15 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 
 
+# A lower date bound typed into the Gmail query by the user. When present, the automatic
+# "after:" filter is not added, so the user controls exactly how far back a sync looks.
+_MANUAL_LOWER_BOUND = re.compile(r"(?<!\w)(?:after|newer_than|newer):", re.I)
+
+
 def build_query() -> str:
+    base = settings.get("gmail_query")
+    if _MANUAL_LOWER_BOUND.search(base):
+        return base
     last_ok = settings.get("last_sync_ok")
     from datetime import datetime
 
@@ -19,7 +28,7 @@ def build_query() -> str:
         since = datetime.fromisoformat(last_ok) - timedelta(days=2)  # overlap; duplicates are skipped
     else:
         since = utcnow() - timedelta(days=settings.get_int("initial_scan_days"))
-    return f"{settings.get('gmail_query')} after:{since:%Y/%m/%d}"
+    return f"{base} after:{since:%Y/%m/%d}"
 
 
 def is_running() -> bool:

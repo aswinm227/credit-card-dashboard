@@ -4,14 +4,14 @@ After=network-online.target
 
 [Service]
 Type=simple
+User=@RUN_USER@
+Group=@RUN_USER@
 WorkingDirectory=@APP_DIR@
-ExecStart=@APP_DIR@/.venv/bin/python run.py
-Environment=CCD_HOST=127.0.0.1
-Environment=CCD_PORT=8080
+ExecStart=@APP_DIR@/start.sh
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
 PrivateTmp=true
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target

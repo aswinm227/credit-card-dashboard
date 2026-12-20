@@ -57,3 +57,21 @@ def test_gmail_not_connected_raises(app):
     import pytest
     with pytest.raises(gmail.GmailAuthError):
         gmail.load_credentials()
+
+
+def test_manual_date_filter_in_query_is_respected(app):
+    settings.set_("gmail_query", "has:attachment filename:pdf after:2026/01/01 before:2026/07/01")
+    assert sync_service.build_query() == "has:attachment filename:pdf after:2026/01/01 before:2026/07/01"
+    settings.set_("gmail_query", "has:attachment newer_than:200d")
+    assert sync_service.build_query() == "has:attachment newer_than:200d"
+
+
+def test_before_only_still_gets_the_automatic_lower_bound(app):
+    settings.set_("gmail_query", "has:attachment before:2026/07/01")
+    q = sync_service.build_query()
+    assert q.startswith("has:attachment before:2026/07/01 after:")
+
+
+def test_words_containing_after_are_not_mistaken_for_the_operator(app):
+    settings.set_("gmail_query", "subject:thereafter: statement")
+    assert " after:" in sync_service.build_query()

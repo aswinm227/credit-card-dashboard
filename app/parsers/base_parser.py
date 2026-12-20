@@ -11,8 +11,10 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
+# Numeric (12/08/2026), "12 Aug 2026" / "12-Aug-26" / "12/Aug/2026", and "August 12, 2026".
 DATE_RE = (r"(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}"
-           rf"|\d{{1,2}}[\s\-](?:{MONTHS})[a-z]*[\s\-,]*\d{{2,4}})")
+           rf"|\d{{1,2}}[\s\-/](?:{MONTHS})[a-z]*[\s\-/,]*\d{{2,4}}"
+           rf"|(?:{MONTHS})[a-z]*\.?[ \t]+\d{{1,2}},?[ \t]+\d{{4}})")
 NUM_RE = r"(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)"
 AMT_TAIL = rf"[ \t]*(?:Rs\.?|₹|INR|`)?[ \t]*{NUM_RE}[ \t]*(Cr|CR|cr)?\b"
 GAP = r"[^\d\n]{0,40}?"
@@ -70,8 +72,10 @@ def parse_amount(s: str) -> Decimal | None:
 def parse_date(s: str) -> date | None:
     s = re.sub(r"\s+", " ", s.strip().replace(",", " ")).strip()
     s = re.sub(r"(?i)sept", "Sep", s)
+    s = s.replace(".", "") if re.match(r"(?i)[a-z]{3,9}\.", s) else s
     for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%d.%m.%y",
-                "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d-%B-%Y", "%d %b %y", "%d-%b-%y"):
+                "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d-%B-%Y", "%d %b %y", "%d-%b-%y",
+                "%d/%b/%Y", "%d/%b/%y", "%d/%B/%Y", "%B %d %Y", "%b %d %Y"):
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
@@ -189,6 +193,10 @@ class BaseParser:
         f["last4"] = self._last4(text)
         res.transactions = self._transactions(text_all)
 
+        return self._score(res)
+
+    def _score(self, res: "ParseResult") -> "ParseResult":
+        f = res.fields
         score = 0.0
         for key, w in WEIGHTS.items():
             ok = (f["period_start"] is not None) if key == "period" else (f.get(key) is not None)

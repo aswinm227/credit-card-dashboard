@@ -52,6 +52,8 @@ def identify_card(bank: BankProfile | None, last4: str | None, sender: str, subj
     cards = [c for c in bank.cards if c.active]
     if last4:
         hit = [c for c in cards if c.last4 == last4]
+        if not hit and len(last4) < 4:  # some banks print only the last 2 digits of the card
+            hit = [c for c in cards if (c.last4 or "").endswith(last4)]
         if len(hit) == 1:
             return hit[0]
     rule_hits = [c for c in cards if c.email_rule and c.email_rule.lower() in f"{sender} {subject}".lower()]
@@ -158,7 +160,11 @@ def _run(st: Statement, data: bytes, sender: str, subject: str, extra: list[str]
         if not pw:
             st.file_path = st.file_path or _save_file(data, st.file_sha256, st.filename)
             return _finish(st, ["Password not configured"])
-        plain = pdf_service.decrypt(data, pw)
+        try:
+            plain = pdf_service.decrypt(data, pw)
+        except pdf_service.PdfError as exc:
+            st.file_path = st.file_path or _save_file(data, st.file_sha256, st.filename)
+            return _finish(st, [f"PDF decryption failed: {exc}"])
         if plain is None:
             st.file_path = st.file_path or _save_file(data, st.file_sha256, st.filename)
             return _finish(st, ["PDF decryption failed"])
@@ -181,8 +187,8 @@ def reprocess(st: Statement, *, bank_id: int | None = None, card_id: int | None 
         st.bank_id = bank_id
     if card_id:
         st.card_id = card_id
-    path = Path(st.file_path)
-    if not path.exists():
+    path = Path(st.file_path) if st.file_path else None
+    if path is None or not path.is_file():
         return _finish(st, ["Original file missing"])
     out = _run(st, path.read_bytes(), "", "", extra_passwords or [], card_id)
     audit("reprocess", st.id, f"result={out.result}")

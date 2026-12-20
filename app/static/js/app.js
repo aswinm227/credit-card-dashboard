@@ -14,7 +14,7 @@ document.addEventListener("submit", function (e) {
   var el = document.getElementById("sync-state");
   if (!el || el.dataset.running !== "1") return;
   var t = setInterval(function () {
-    fetch("/sync/status", {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(el.dataset.url, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.running) { clearInterval(t); window.location.reload(); }
     }).catch(function () { clearInterval(t); });
   }, 2500);
